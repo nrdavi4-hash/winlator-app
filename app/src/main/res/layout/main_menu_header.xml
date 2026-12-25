@@ -49,4 +49,5 @@
             android:letterSpacing="0.12" />
 
     </LinearLayout>
+
 </FrameLayout>
