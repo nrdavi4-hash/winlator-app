@@ -13,7 +13,7 @@
         android:layout_width="match_parent"
         android:layout_height="2dp"
         android:layout_gravity="bottom"
-        android:background="?attr/colorAccent"/>
+        android:background="?attr/colorAccent" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -28,7 +28,7 @@
             android:layout_height="52dp"
             android:src="@drawable/logo"
             android:scaleType="fitStart"
-            android:contentDescription="@string/app_name"/>
+            android:contentDescription="@string/app_name" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -38,7 +38,7 @@
             android:textSize="12sp"
             android:textStyle="bold"
             android:letterSpacing="0.15"
-            android:layout_marginTop="10dp"/>
+            android:layout_marginTop="10dp" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -46,8 +46,7 @@
             android:text="GAMING ENVIRONMENT"
             android:textColor="#B0B8C5"
             android:textSize="10sp"
-            android:letterSpacing="0.12"/>
+            android:letterSpacing="0.12" />
 
     </LinearLayout>
-
 </FrameLayout>
