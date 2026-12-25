@@ -1,15 +1,53 @@
+
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="124dp"
+    android:layout_height="160dp"
     android:background="?attr/colorPrimaryDark"
-    android:paddingLeft="16dp"
-    android:paddingBottom="24dp">
+    android:paddingStart="20dp"
+    android:paddingEnd="20dp"
+    android:paddingBottom="22dp">
 
-    <ImageView
-        android:layout_width="153dp"
-        android:layout_height="52dp"
-        android:layout_gravity="left|bottom"
-        android:src="@drawable/logo" />
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="2dp"
+        android:layout_gravity="bottom"
+        android:background="?attr/colorAccent"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:orientation="vertical"
+        android:gravity="start"
+        android:paddingBottom="12dp">
+
+        <ImageView
+            android:layout_width="153dp"
+            android:layout_height="52dp"
+            android:src="@drawable/logo"
+            android:scaleType="fitStart"
+            android:contentDescription="@string/app_name"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="VORTEK MEMORY"
+            android:textColor="?attr/colorAccent"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            android:letterSpacing="0.15"
+            android:layout_marginTop="10dp"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="GAMING ENVIRONMENT"
+            android:textColor="#B0B8C5"
+            android:textSize="10sp"
+            android:letterSpacing="0.12"/>
+
+    </LinearLayout>
+
 </FrameLayout>
