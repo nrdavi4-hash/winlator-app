@@ -36,6 +36,7 @@ import com.winlator.xenvironment.RootFSInstaller;
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -189,22 +190,16 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
         this.importDriverCallback = importDriverCallback;
     }
 
-    /**
-     * Abre o seletor de arquivos para escolher um pacote .zip de driver Vulkan (ex.: PanVK).
-     */
     public void launchDriverZipPicker() {
         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType("application/zip");
         intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/zip", "application/x-zip-compressed", "application/octet-stream"});
-        startActivityForResult(Intent.createChooser(intent, getString(R.string.select_driver_zip)), IMPORT_DRIVER_ZIP_REQUEST_CODE);
+        startActivityForResult(Intent.createChooser(intent, "Selecionar ZIP do driver"), IMPORT_DRIVER_ZIP_REQUEST_CODE);
     }
 
-    /**
-     * Valida e extrai um ZIP de driver PanVK para o diretório interno de drivers Vulkan.
-     */
     public void importVulkanDriverZip(@NonNull Uri zipUri) {
-        preloaderDialog.show(R.string.installing_driver);
+        Toast.makeText(this, "Importando driver Vulkan...", Toast.LENGTH_SHORT).show();
 
         ioExecutor.execute(() -> {
             File tempExtractDir = null;
@@ -264,10 +259,8 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                     throw new IOException("O ZIP não contém uma biblioteca Vulkan (.so) válida.");
                 }
 
-                // Se o ZIP tiver apenas uma subpasta raiz, promove o conteúdo para tempExtractDir
                 flattenSingleRootDirectoryIfNeeded(tempExtractDir);
 
-                // Opcional: persiste o driver ativo nas preferências (ajuste conforme o gerenciador do seu fork)
                 preferences.edit()
                     .putString("selected_vulkan_driver", "panvk")
                     .putString("custom_vulkan_driver_path", tempExtractDir.getAbsolutePath())
@@ -277,7 +270,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 final boolean warningMissingPanVkTag = !looksLikePanVkOrMeta;
 
                 runOnUiThread(() -> {
-                    preloaderDialog.dismiss();
                     String msg = warningMissingPanVkTag
                         ? "Driver Vulkan importado (verifique se o pacote é compatível com PanVK)."
                         : "Driver PanVK importado com sucesso.";
@@ -291,17 +283,11 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             catch (Exception e) {
                 deleteRecursively(tempExtractDir);
                 final String errorMessage = e.getMessage() != null ? e.getMessage() : "Erro ao importar ZIP do driver.";
-                runOnUiThread(() -> {
-                    preloaderDialog.dismiss();
-                    Toast.makeText(MainActivity.this, errorMessage, Toast.LENGTH_LONG).show();
-                });
+                runOnUiThread(() -> Toast.makeText(MainActivity.this, errorMessage, Toast.LENGTH_LONG).show());
             }
         });
     }
 
-    /**
-     * Impede ataques de Zip Slip garantindo que o caminho canônico fique dentro de targetDir.
-     */
     private static File resolveSafeZipEntry(@NonNull File targetDir, @NonNull String entryName) throws IOException {
         File targetFile = new File(targetDir, entryName);
         String targetDirPath = targetDir.getCanonicalPath() + File.separator;
@@ -332,7 +318,6 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
                 for (File child : innerFiles) {
                     File dest = new File(dir, child.getName());
                     if (!child.renameTo(dest)) {
-                        // Fallback caso renameTo não mova entre caminhos
                         copyRecursively(child, dest);
                         deleteRecursively(child);
                     }
@@ -353,7 +338,7 @@ public class MainActivity extends AppCompatActivity implements NavigationView.On
             }
         }
         else {
-            try (InputStream in = new java.io.FileInputStream(src);
+            try (InputStream in = new FileInputStream(src);
                  BufferedOutputStream out = new BufferedOutputStream(new FileOutputStream(dst))) {
                 byte[] buf = new byte[BUFFER_SIZE];
                 int len;
