@@ -1,5 +1,5 @@
 
-name: Build Winlator VortekMemory APK
+name: Build Winlator VortekMemory
 
 on:
   push:
@@ -12,12 +12,12 @@ permissions:
 
 jobs:
   build:
-    name: Build Android APK
+    name: Build VortekMemory
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Baixar o projeto
-      - name: Checkout repository
+      # 1. Baixar o Winlator
+      - name: Checkout Winlator
         uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -35,8 +35,8 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      # 4. Instalar SDK, NDK e CMake
-      - name: Install Android dependencies
+      # 4. Instalar dependências Android
+      - name: Install Android SDK and NDK
         run: |
           sdkmanager --install \
             "platforms;android-35" \
@@ -45,30 +45,99 @@ jobs:
             "cmake;3.22.1"
 
       # 5. Verificar ambiente
-      - name: Verify build environment
+      - name: Check build environment
         run: |
           java -version
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          ls "$ANDROID_HOME/ndk/24.0.8215888"
-          ls "$ANDROID_HOME/cmake/3.22.1"
+          echo "Android SDK: $ANDROID_HOME"
+          test -d "$ANDROID_HOME/ndk/24.0.8215888"
+          test -d "$ANDROID_HOME/cmake/3.22.1"
 
-      # 6. Verificar patch VortekMemory
-      - name: Verify VortekMemory patch
+      # 6. Baixar Wine 10.10
+      - name: Download Wine 10.10
+        run: |
+          git clone --depth 1 \
+            --branch wine-10.10 \
+            https://gitlab.winehq.org/wine/wine.git \
+            wine-10.10-src
+
+      # 7. Aplicar patch VortekMemory
+      - name: Apply VortekMemory
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          file = Path(
+              "wine-10.10-src/dlls/kernelbase/memory.c"
+          )
+
+          source = file.read_text()
+          marker = "/* VORTEK_MEMORY_24GB */"
+
+          if marker in source:
+              print("Patch já aplicado.")
+          else:
+              target = "    cached_status = *status;"
+
+              patch = """    /* VORTEK_MEMORY_24GB */
+              {
+                  const ULONGLONG vortek_target =
+                      24ULL * 1024ULL * 1024ULL * 1024ULL;
+
+                  if (status->ullTotalPhys > 0)
+                  {
+                      status->ullTotalPhys = vortek_target;
+
+                      if (status->ullAvailPhys > vortek_target)
+                          status->ullAvailPhys = vortek_target;
+
+                      status->dwMemoryLoad =
+                          (ULONG)(((vortek_target -
+                          status->ullAvailPhys) * 100ULL) /
+                          vortek_target);
+                  }
+              }
+
+          """
+
+              if target not in source:
+                  raise SystemExit(
+                      "Ponto de integração não encontrado."
+                  )
+
+              source = source.replace(
+                  target, patch + target, 1
+              )
+
+              file.write_text(source)
+
+          print("VortekMemory aplicado com sucesso.")
+          PY
+
+      # 8. Verificar patch
+      - name: Verify VortekMemory
         run: |
           grep -n "VORTEK_MEMORY_24GB" \
             wine-10.10-src/dlls/kernelbase/memory.c
 
-      # 7. Compilar APK
-      - name: Build Debug APK
-        run: |
-          chmod +x gradlew
-          ./gradlew clean assembleDebug --stacktrace
-
-      # 8. Publicar APK
-      - name: Upload APK artifact
+      # 9. Guardar patch aplicado
+      - name: Save modified Wine source
         uses: actions/upload-artifact@v4
         with:
-          name: VortekMemory-Winlator-APK
+          name: VortekMemory-Wine-Source
+          path: wine-10.10-src/dlls/kernelbase/memory.c
+          retention-days: 14
+
+      # 10. Compilar aplicativo Android
+      - name: Build Winlator APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      # 11. Publicar APK
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Winlator-VortekMemory-APK
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
