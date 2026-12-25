@@ -18,7 +18,20 @@ public abstract class Box64PresetManager {
     public static EnvVars getEnvVars(Context context, String id) {
         EnvVars envVars = new EnvVars();
 
-        if (id.equals(Box64Preset.STABILITY)) {
+        if (id.equals(Box64Preset.LOW_RAM)) {
+            envVars.put("BOX64_DYNAREC_SAFEFLAGS", "2");
+            envVars.put("BOX64_DYNAREC_FASTNAN", "0");
+            envVars.put("BOX64_DYNAREC_FASTROUND", "0");
+            envVars.put("BOX64_DYNAREC_X87DOUBLE", "1");
+            envVars.put("BOX64_DYNAREC_BIGBLOCK", "0");
+            envVars.put("BOX64_DYNAREC_STRONGMEM", "1");
+            envVars.put("BOX64_DYNAREC_FORWARD", "64");
+            envVars.put("BOX64_DYNAREC_CALLRET", "0");
+            envVars.put("BOX64_DYNAREC_WAIT", "0");
+            envVars.put("BOX64_DYNAREC_NATIVEFLAGS", "0");
+            envVars.put("BOX64_DYNAREC_WEAKBARRIER", "0");
+        }
+        else if (id.equals(Box64Preset.STABILITY)) {
             envVars.put("BOX64_DYNAREC_SAFEFLAGS", "2");
             envVars.put("BOX64_DYNAREC_FASTNAN", "0");
             envVars.put("BOX64_DYNAREC_FASTROUND", "0");
@@ -84,6 +97,7 @@ public abstract class Box64PresetManager {
 
     public static ArrayList<Box64Preset> getPresets(Context context) {
         ArrayList<Box64Preset> presets = new ArrayList<>();
+        presets.add(new Box64Preset(Box64Preset.LOW_RAM, context.getString(R.string.low_ram)));
         presets.add(new Box64Preset(Box64Preset.STABILITY, context.getString(R.string.stability)));
         presets.add(new Box64Preset(Box64Preset.CONSERVATIVE, context.getString(R.string.conservative)));
         presets.add(new Box64Preset(Box64Preset.INTERMEDIATE, context.getString(R.string.intermediate)));
